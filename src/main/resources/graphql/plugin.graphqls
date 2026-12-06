@@ -58,7 +58,7 @@ type ImplementationResult {
 }
 
 type GraphTestResult {
-    graph: Graph
+    graphs: [Graph!]!
     originalTimeResult: Int!
     timeResult: Int!
     result: String!
@@ -68,8 +68,7 @@ type GraphTestResult {
 enum PluginType {
     GRAPH_PROPERTY,
     GRAPH_CHARACTERISTIC,
-    GRAPH_NEW_GRAPH,
-    GRAPH_STRING
+    GRAPH_NEW_GRAPH
 }
 
 enum PayloadType {

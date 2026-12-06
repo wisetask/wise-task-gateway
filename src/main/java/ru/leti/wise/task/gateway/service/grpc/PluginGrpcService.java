@@ -12,6 +12,7 @@ import ru.leti.wise.task.plugin.PluginGrpc.GetAllPluginRequest;
 import ru.leti.wise.task.plugin.PluginGrpc.GetAllPluginsResponse;
 import ru.leti.wise.task.plugin.PluginOuterClass;
 import ru.leti.wise.task.plugin.PluginServiceGrpc.PluginServiceBlockingStub;
+import com.google.protobuf.ByteString;
 
 import java.util.List;
 
@@ -99,9 +100,9 @@ public class PluginGrpcService {
     }
 
     public List<String> executePluginOnGraphs(PluginGrpc.ExecutePluginOnGraphsRequest request) {
-        log.debug("PluginService.checkPluginSolution request, checking plugin solution");
-        var result = pluginService.executePluginOnGraph(request).getResult();
-        log.debug("PluginService.checkPluginSolution request, checked plugin solution");
+        log.debug("PluginService.executePluginOnGraphs request, executing plugin on {} graphs", request.getGraphsCount());
+        var result = pluginService.executePluginOnGraphs(request).getResultsList();
+        log.debug("PluginService.executePluginOnGraphs request, received {} results", result.size());
         return result;
     }
 
@@ -109,7 +110,7 @@ public class PluginGrpcService {
         log.debug("PluginService.checkPluginImplementation request, plugin id {}", id);
         var request = PluginGrpc.CheckPluginImplementationRequest.newBuilder()
                 .setId(id)
-                .setFile(file)
+                .setFile(ByteString.copyFrom(java.util.Base64.getDecoder().decode(file)))
                 .build();
 
         var implementationResult = pluginService.checkPluginImplementation(request).getImplementationResult();

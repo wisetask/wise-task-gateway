@@ -74,9 +74,8 @@ message Solution {
 }
 
 message SolutionGraph {
-  ru.leti.wise.task.graph.Graph graph = 1;
-  ru.leti.wise.task.graph.Graph additional_graph = 2;
-  repeated PluginResult plugin_results = 3;
+  repeated ru.leti.wise.task.graph.Graph graphs = 1;
+  repeated PluginResult plugin_results = 2;
 }
 
 message PluginResult {

@@ -4,6 +4,7 @@ import io.grpc.Status;
 import ru.leti.wise.task.gateway.service.grpc.PluginGrpcService;
 import ru.leti.wise.task.plugin.PluginGrpc.GetAllPluginRequest;
 import ru.leti.wise.task.plugin.PluginGrpc.GetAllPluginsResponse;
+import ru.leti.wise.task.plugin.PluginGrpc.ExecutePluginOnGraphsRequest;
 import ru.leti.wise.task.plugin.PluginOuterClass;
 
 import java.util.LinkedHashMap;
@@ -21,7 +22,7 @@ public class FakePluginGrpcService extends PluginGrpcService {
     private boolean failGetPluginsByIds;
     private PluginOuterClass.ImplementationResult implementationResult =
             TestData.implementationResult(TestData.graphTestResult("graph-1"));
-    private PluginOuterClass.Solution lastCheckedSolution;
+    private ExecutePluginOnGraphsRequest lastExecuteRequest;
 
     public FakePluginGrpcService() {
         super(null);
@@ -43,8 +44,8 @@ public class FakePluginGrpcService extends PluginGrpcService {
         this.implementationResult = implementationResult;
     }
 
-    public PluginOuterClass.Solution getLastCheckedSolution() {
-        return lastCheckedSolution;
+    public ExecutePluginOnGraphsRequest getLastExecuteRequest() {
+        return lastExecuteRequest;
     }
 
     @Override
@@ -99,9 +100,9 @@ public class FakePluginGrpcService extends PluginGrpcService {
     }
 
     @Override
-    public String checkPluginSolution(PluginOuterClass.Solution solution) {
-        this.lastCheckedSolution = solution;
-        return "OK";
+    public List<String> executePluginOnGraphs(ExecutePluginOnGraphsRequest request) {
+        this.lastExecuteRequest = request;
+        return List.of("true");
     }
 
     @Override

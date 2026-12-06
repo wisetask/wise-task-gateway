@@ -44,6 +44,7 @@ public final class TestData {
                 .setEdgeCount(1)
                 .setIsDirect(true)
                 .setIsNamed(true)
+                .setCreatedAt(Timestamp.newBuilder().setSeconds(1_700_000_000L).setNanos(123_000_000))
                 .addVertexList(GraphOuterClass.Vertex.newBuilder()
                         .setId(1)
                         .setWeight(5)
@@ -98,6 +99,7 @@ public final class TestData {
                 .setAuthorId(authorId)
                 .setIsPublic(true)
                 .setTaskGraph(TaskOuterClass.TaskGraph.newBuilder()
+                        .setGraphType(PluginOuterClass.GraphType.UNDIRECT)
                         .setIsHiddenMistake(true)
                         .setGraph(graph("graph-" + id, authorId))
                         .setRule(TaskOuterClass.Rule.newBuilder()
@@ -144,7 +146,7 @@ public final class TestData {
                 .setAuthorId(authorId)
                 .setIsCorrect(true)
                 .setSolutionGraph(TaskOuterClass.SolutionGraph.newBuilder()
-                        .setGraph(graph("solution-graph-" + id, authorId))
+                        .addGraphs(graph("solution-graph-" + id, authorId))
                         .addAllPluginResults(pluginIds.stream().map(TestData::pluginResult).toList())
                         .build())
                 .build();
@@ -157,8 +159,8 @@ public final class TestData {
                 .setAuthorId(authorId)
                 .setIsCorrect(false)
                 .setSolutionImplementation(TaskOuterClass.SolutionImplementation.newBuilder()
-                        .setCode("print('hello')")
-                        .addImplementationResult(TaskOuterClass.GraphResult.newBuilder()
+                        .setFile(com.google.protobuf.ByteString.copyFromUtf8("print('hello')"))
+                        .addImplementationResult(TaskOuterClass.ImplementationResult.newBuilder()
                                 .setId("result-1")
                                 .setOriginalTimeResult(1.5)
                                 .setTimeResult(1.0)
@@ -182,7 +184,7 @@ public final class TestData {
 
     public static PluginOuterClass.GraphTestResult graphTestResult(String graphId) {
         return PluginOuterClass.GraphTestResult.newBuilder()
-                .setGraphId(graphId)
+                .addGraphs(graph(graphId, "author-1"))
                 .setOriginalTimeResult(100)
                 .setTimeResult(50)
                 .setResult("result")
@@ -255,6 +257,7 @@ public final class TestData {
         input.setAuthorId(authorId);
         input.setIsPublic(true);
         input.setIsHiddenMistake(false);
+        input.setGraphType(ru.leti.graphql.types.GraphType.UNDIRECT);
         input.setGraph(graphInput("graph-" + id));
         input.setRule(rule);
         input.setCondition(List.of(pluginInfo));

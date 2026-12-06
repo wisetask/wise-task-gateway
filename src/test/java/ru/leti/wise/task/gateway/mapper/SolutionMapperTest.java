@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import ru.leti.graphql.types.GraphInput;
 import ru.leti.graphql.types.SolutionGraphInput;
+import ru.leti.graphql.types.SolutionImplementationInput;
 import ru.leti.graphql.types.VertexInput;
 import ru.leti.graphql.types.EdgeInput;
 import ru.leti.graphql.types.Color;
@@ -51,7 +52,7 @@ class SolutionMapperTest {
 
         assertThat(grpcSolution.getAuthorId()).isEqualTo("author-1");
         assertThat(grpcSolution.getTaskId()).isEqualTo("task-1");
-        var graph = grpcSolution.getSolutionGraph().getGraph();
+        var graph = grpcSolution.getSolutionGraph().getGraphs(0);
         assertThat(graph.getId()).isEqualTo("graph-1");
         assertThat(graph.getVertexListList()).hasSize(2);
         assertThat(graph.getVertexListList().get(0).getId()).isEqualTo(1);
@@ -70,13 +71,27 @@ class SolutionMapperTest {
     void toSolutionGraphWithEmptyGraphProducesEmptyLists() {
         var solution = new SolutionGraphInput();
         solution.setTaskId("task-1");
-        solution.setGraph(new GraphInput());
+        solution.setGraphs(List.of(new GraphInput()));
 
         TaskOuterClass.Solution grpcSolution = mapper.toSolutionGraph(solution, "author-1");
 
-        var graph = grpcSolution.getSolutionGraph().getGraph();
+        var graph = grpcSolution.getSolutionGraph().getGraphs(0);
         assertThat(graph.getVertexListList()).isEmpty();
         assertThat(graph.getEdgeListList()).isEmpty();
+    }
+
+    @Test
+    void toSolutionImplementationDecodesBase64File() {
+        var input = new SolutionImplementationInput();
+        input.setTaskId("task-1");
+        input.setFile("AQIDBA==");
+
+        var grpcSolution = mapper.toSolutionImplementation(input, "author-1");
+
+        assertThat(grpcSolution.getTaskId()).isEqualTo("task-1");
+        assertThat(grpcSolution.getAuthorId()).isEqualTo("author-1");
+        assertThat(grpcSolution.getSolutionImplementation().getFile().toByteArray())
+                .containsExactly(1, 2, 3, 4);
     }
 
     private SolutionGraphInput solutionGraphInput(String id, String taskId, String authorId) {
@@ -107,10 +122,8 @@ class SolutionMapperTest {
         graph.setEdgeList(List.of(edge));
 
         var solution = new SolutionGraphInput();
-        solution.setId(id);
         solution.setTaskId(taskId);
-        solution.setAuthorId(authorId);
-        solution.setGraph(graph);
+        solution.setGraphs(List.of(graph));
         return solution;
     }
 }
