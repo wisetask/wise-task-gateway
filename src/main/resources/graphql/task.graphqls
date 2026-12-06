@@ -76,17 +76,10 @@ input TaskImplementationInput {
     pluginId: String!
 }
 
-input PluginStringInput {
-    key: String!
-    value: String!
-}
-
 input SolutionGraphInput {
-    id: ID
     taskId: String!
-    authorId: String
     graph: GraphInput!
-    pluginsInput: [PluginStringInput!]
+    additionalGraph: GraphInput
 }
 
 input SolutionImplementationInput {

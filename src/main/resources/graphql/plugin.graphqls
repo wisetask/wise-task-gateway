@@ -34,22 +34,9 @@ input PluginInput {
     isInternal: Boolean!
 }
 
-input SolutionInput {
+input ExecutePluginOnGraphsInput {
     pluginId: ID!
-    pluginType: PluginType!
-    payload: Payload!
-    additionalPayload: AdditionalPayload
-}
-
-input Payload {
-    discriminator: PayloadType!
-    graph: GraphInput
-}
-
-input AdditionalPayload {
-    discriminator: AdditionPayloadType!
-    otherGraph: GraphInput
-    handwrittenAnswer: String
+    graphs: [GraphInput!]!
 }
 
 type Plugin {

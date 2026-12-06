@@ -98,13 +98,9 @@ public class PluginGrpcService {
         return validatedId;
     }
 
-    public String checkPluginSolution(PluginOuterClass.Solution solution) {
+    public List<String> executePluginOnGraphs(PluginGrpc.ExecutePluginOnGraphsRequest request) {
         log.debug("PluginService.checkPluginSolution request, checking plugin solution");
-        var request = PluginGrpc.CheckPluginSolutionRequest.newBuilder()
-                .setSolution(solution)
-                .build();
-
-        var result = pluginService.checkPluginSolution(request).getResult();
+        var result = pluginService.executePluginOnGraph(request).getResult();
         log.debug("PluginService.checkPluginSolution request, checked plugin solution");
         return result;
     }

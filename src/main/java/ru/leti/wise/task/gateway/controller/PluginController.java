@@ -12,6 +12,8 @@ import ru.leti.wise.task.gateway.metrics.GraphQlMetrics;
 import ru.leti.wise.task.gateway.service.PluginService;
 import ru.leti.wise.task.gateway.utils.SecurityUtils;
 
+import java.util.List;
+
 
 @Controller
 @RequiredArgsConstructor
@@ -33,9 +35,9 @@ public class PluginController {
             hasAnyRole("USER", "AUTHOR", "ADMIN")
             """)
     @MutationMapping
-    public String checkPluginSolution(@Argument SolutionInput solution) {
+    public List<String> executePluginOnGraphs(@Argument ExecutePluginOnGraphsInput executePluginRequest) {
         metrics.increment("checkPluginSolution");
-        return pluginService.checkPluginSolution(solution);
+        return pluginService.executePluginOnGraphs(executePluginRequest);
     }
 
     @PreAuthorize("""

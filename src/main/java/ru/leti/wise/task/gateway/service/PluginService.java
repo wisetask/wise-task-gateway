@@ -80,9 +80,10 @@ public class PluginService {
         return validatedId;
     }
 
-    public String checkPluginSolution(SolutionInput solution) {
-        log.debug("checkPluginSolution request, {}", solution);
-        var result = pluginGrpcService.checkPluginSolution(pluginMapper.toSolution(solution));
+    public List<String> executePluginOnGraphs(ExecutePluginInput executePluginInput) {
+        log.debug("executePluginInput request, {}", executePluginInput);
+        var executePluginOnGraphGrpc = pluginMapper.toSolution(solution);
+        var result = pluginGrpcService.executePluginOnGraphs(executePluginOnGraphGrpc);
         log.info("checkPluginSolution request, checked plugin solution");
         return result;
     }
