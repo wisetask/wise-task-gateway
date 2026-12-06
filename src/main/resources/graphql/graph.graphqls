@@ -59,7 +59,7 @@ input EdgeInput {
 
 type Graph {
     id: String!
-    createdAt: String
+    createdAt: DateTime
     vertexCount: Int!
     edgeCount: Int!
     isDirect: Boolean!

@@ -11,9 +11,10 @@ import org.springframework.graphql.execution.RuntimeWiringConfigurer;
 public class GraphQLConfiguration {
     @Bean
     public RuntimeWiringConfigurer runtimeWiringConfigurer() {
-        log.debug("graphql configuration, registering GraphQLLong scalar");
+        log.debug("graphql configuration, registering GraphQLLong and DateTime scalars");
         return wiringBuilder -> wiringBuilder
-                .scalar(ExtendedScalars.GraphQLLong);
+                .scalar(ExtendedScalars.GraphQLLong)
+                .scalar(ExtendedScalars.DateTime);
 
     }
 }

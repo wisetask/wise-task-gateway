@@ -12,6 +12,8 @@ import ru.leti.wise.task.gateway.controller.support.TestData;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.OffsetDateTime;
+
 class PluginControllerTest extends AbstractControllerTest {
 
     private PluginController controller() {
@@ -38,6 +40,8 @@ class PluginControllerTest extends AbstractControllerTest {
         assertThat(plugin.getName()).isEqualTo("plugin plugin-1");
         assertThat(plugin.getDescription()).isEqualTo("plugin description plugin-1");
         assertThat(plugin.getCategory()).isEqualTo("category");
+        assertThat(plugin.getCreatedAt()).isEqualTo(OffsetDateTime.parse("2023-11-14T22:13:20.123Z"));
+        assertThat(plugin.getUpdatedAt()).isEqualTo(OffsetDateTime.parse("2023-11-14T22:30:00.456Z"));
         assertThat(plugin.getGraphType()).isEqualTo(GraphType.DIRECT);
         assertThat(plugin.getPluginType()).isEqualTo(PluginType.GRAPH_PROPERTY);
         assertThat(plugin.getIsValid()).isTrue();

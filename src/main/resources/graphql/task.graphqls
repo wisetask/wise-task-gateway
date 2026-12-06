@@ -95,6 +95,8 @@ interface Task {
     description: String!
     category: String!
     taskType: TaskType!
+    createdAt: DateTime
+    updatedAt: DateTime
     author: Profile
     isPublic: Boolean!
 }
@@ -120,6 +122,8 @@ type TaskGraph implements Task {
     description: String!
     category: String!
     taskType: TaskType!
+    createdAt: DateTime
+    updatedAt: DateTime
     author: Profile
     isPublic: Boolean!
     isHiddenMistake: Boolean!
@@ -135,6 +139,8 @@ type TaskImplementation implements Task {
     description: String!
     category: String!
     taskType: TaskType!
+    createdAt: DateTime
+    updatedAt: DateTime
     author: Profile
     isPublic: Boolean!
     plugin: Plugin

@@ -9,6 +9,8 @@ import ru.leti.wise.task.graph.GraphOuterClass;
 import ru.leti.wise.task.profile.ProfileOuterClass;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 @Mapper(componentModel = "spring", nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
         collectionMappingStrategy = CollectionMappingStrategy.ADDER_PREFERRED,
@@ -62,7 +64,7 @@ public interface GraphMapper {
         return Color.valueOf(color.name());
     }
 
-    default String toCreatedAt(Timestamp timestamp) {
-        return Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).toString();
+    default OffsetDateTime toCreatedAt(Timestamp timestamp) {
+        return timestamp == null ? null : Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).atOffset(ZoneOffset.UTC);
     }
 }

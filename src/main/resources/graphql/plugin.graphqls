@@ -44,6 +44,8 @@ type Plugin {
     name: String!
     description: String!
     category: String!
+    createdAt: DateTime
+    updatedAt: DateTime
     author: Profile
     graphType: GraphType!
     isValid: Boolean!

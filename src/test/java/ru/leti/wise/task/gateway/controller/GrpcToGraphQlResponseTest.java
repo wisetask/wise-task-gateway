@@ -34,7 +34,9 @@ class GrpcToGraphQlResponseTest extends AbstractControllerTest {
                         new ClassPathResource("graphql/graph.graphqls"),
                         new ClassPathResource("graphql/statistic.graphqls"))
                 .configureRuntimeWiring(controllers)
-                .configureRuntimeWiring(builder -> builder.scalar(ExtendedScalars.GraphQLLong))
+                .configureRuntimeWiring(builder -> builder
+                        .scalar(ExtendedScalars.GraphQLLong)
+                        .scalar(ExtendedScalars.DateTime))
                 .defaultTypeResolver(environment -> environment.getSchema()
                         .getObjectType(environment.getObject().getClass().getSimpleName()))
                 .build();
@@ -72,7 +74,7 @@ class GrpcToGraphQlResponseTest extends AbstractControllerTest {
                 { getTask(id: "task-1") {
                     __typename id name taskType isPublic author { id }
                     ... on TaskGraph {
-                        graphType isHiddenMistake
+                        graphType isHiddenMistake createdAt updatedAt
                         conditions { value plugin { id name } }
                         graph { id createdAt vertexList { id xCoordinate yCoordinate } }
                     }
@@ -83,6 +85,8 @@ class GrpcToGraphQlResponseTest extends AbstractControllerTest {
         assertThat(task).containsEntry("__typename", "TaskGraph")
                 .containsEntry("id", "task-1")
                 .containsEntry("graphType", "UNDIRECT")
+                .containsEntry("createdAt", "2023-11-14T22:13:20.123Z")
+                .containsEntry("updatedAt", "2023-11-14T22:30:00.456Z")
                 .containsEntry("taskType", "GRAPH");
         assertThat(asMap(task.get("author"))).containsEntry("id", "author-1");
         assertThat(asMap(((List<?>) task.get("conditions")).getFirst())).containsEntry("value", "true");
