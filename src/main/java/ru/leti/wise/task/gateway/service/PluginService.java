@@ -1,6 +1,5 @@
 package ru.leti.wise.task.gateway.service;
 
-import io.grpc.StatusRuntimeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -14,7 +13,6 @@ import ru.leti.wise.task.gateway.service.grpc.PluginGrpcService;
 import ru.leti.wise.task.plugin.PluginOuterClass;
 
 import java.util.List;
-import java.util.Map;
 
 @Slf4j
 @Component
@@ -23,7 +21,6 @@ public class PluginService {
 
     private final PluginMapper pluginMapper;
     private final PluginGrpcService pluginGrpcService;
-    private final GraphService graphService;
     private final PaginationMapper paginationMapper;
 
     public GetAllPluginsResponse getAllPluginsResponse(GetAllPluginRequestInput request) {
@@ -80,10 +77,11 @@ public class PluginService {
         return validatedId;
     }
 
-    public String checkPluginSolution(SolutionInput solution) {
-        log.debug("checkPluginSolution request, {}", solution);
-        var result = pluginGrpcService.checkPluginSolution(pluginMapper.toSolution(solution));
-        log.info("checkPluginSolution request, checked plugin solution");
+    public List<String> executePluginOnGraphs(ExecutePluginOnGraphsInput executePluginInput) {
+        log.debug("executePluginInput request, {}", executePluginInput);
+        var executePluginOnGraphGrpc = pluginMapper.toExecuteRequest(executePluginInput);
+        var result = pluginGrpcService.executePluginOnGraphs(executePluginOnGraphGrpc);
+        log.info("executePluginOnGraphs request, executed plugin on {} graphs", executePluginInput.getGraphs().size());
         return result;
     }
 
@@ -91,30 +89,8 @@ public class PluginService {
         log.debug("checkPluginImplementation request, plugin {}", id);
         var grpcResult = pluginGrpcService.checkPluginImplementation(id, file);
         var result = pluginMapper.toImplementationResult(grpcResult);
-        result.setGraphTestResults(toGraphTestResults(grpcResult.getGraphTestResultsList()));
         log.info("checkPluginImplementation request, checked plugin implementation {}", id);
         return result;
-    }
-
-    private List<GraphTestResult> toGraphTestResults(List<PluginOuterClass.GraphTestResult> graphTestResults) {
-        var graphIds = graphTestResults.stream().map(PluginOuterClass.GraphTestResult::getGraphId).toList();
-        log.debug("checkPluginImplementation mapping, mapping {} graph test results", graphTestResults.size());
-        var graphs = getGraphsForTestResults(graphIds);
-
-        return graphTestResults.stream().map(graphTestResult -> {
-            var mapped = pluginMapper.toGraphTestResult(graphTestResult);
-            mapped.setGraph(graphs.get(graphTestResult.getGraphId()));
-            return mapped;
-        }).toList();
-    }
-
-    private Map<String, Graph> getGraphsForTestResults(List<String> graphIds) {
-        try {
-            return graphService.getGraphsByIds(graphIds);
-        } catch (StatusRuntimeException e) {
-            log.warn("checkPluginImplementation mapping, failed to fetch graphs {}, returning empty map", graphIds, e);
-            return Map.of();
-        }
     }
 
     public Plugin toPlugin(PluginOuterClass.Plugin grpcPlugin) {

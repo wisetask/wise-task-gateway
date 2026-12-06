@@ -3,16 +3,16 @@ package ru.leti.wise.task.gateway.controller;
 import org.junit.jupiter.api.Test;
 import ru.leti.graphql.types.GetAllPluginRequestInput;
 import ru.leti.graphql.types.GraphType;
-import ru.leti.graphql.types.Payload;
-import ru.leti.graphql.types.PayloadType;
+import ru.leti.graphql.types.ExecutePluginOnGraphsInput;
 import ru.leti.graphql.types.Plugin;
 import ru.leti.graphql.types.PluginInput;
 import ru.leti.graphql.types.PluginType;
-import ru.leti.graphql.types.SolutionInput;
 import ru.leti.wise.task.gateway.controller.support.AbstractControllerTest;
 import ru.leti.wise.task.gateway.controller.support.TestData;
 
 import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.OffsetDateTime;
 
 class PluginControllerTest extends AbstractControllerTest {
 
@@ -40,6 +40,8 @@ class PluginControllerTest extends AbstractControllerTest {
         assertThat(plugin.getName()).isEqualTo("plugin plugin-1");
         assertThat(plugin.getDescription()).isEqualTo("plugin description plugin-1");
         assertThat(plugin.getCategory()).isEqualTo("category");
+        assertThat(plugin.getCreatedAt()).isEqualTo(OffsetDateTime.parse("2023-11-14T22:13:20.123Z"));
+        assertThat(plugin.getUpdatedAt()).isEqualTo(OffsetDateTime.parse("2023-11-14T22:30:00.456Z"));
         assertThat(plugin.getGraphType()).isEqualTo(GraphType.DIRECT);
         assertThat(plugin.getPluginType()).isEqualTo(PluginType.GRAPH_PROPERTY);
         assertThat(plugin.getIsValid()).isTrue();
@@ -85,10 +87,11 @@ class PluginControllerTest extends AbstractControllerTest {
         input.setName("new plugin");
         input.setDescription("new plugin description");
         input.setCategory("category");
+        input.setJarFile("AQID");
         input.setAuthorId(CURRENT_USER_ID);
         input.setIsValid(true);
         input.setGraphType(GraphType.UNDIRECT);
-        input.setPluginType(PluginType.GRAPH_STRING);
+        input.setPluginType(PluginType.GRAPH_PROPERTY);
         input.setIsInternal(false);
 
         Plugin created = controller().createPlugin(input);
@@ -97,8 +100,9 @@ class PluginControllerTest extends AbstractControllerTest {
         assertThat(created.getId()).isEqualTo("plugin-new");
         assertThat(created.getName()).isEqualTo("new plugin");
         assertThat(created.getGraphType()).isEqualTo(GraphType.UNDIRECT);
-        assertThat(created.getPluginType()).isEqualTo(PluginType.GRAPH_STRING);
+        assertThat(created.getPluginType()).isEqualTo(PluginType.GRAPH_PROPERTY);
         assertThat(created.getIsInternal()).isFalse();
+        assertThat(pluginGrpcService.getPlugin("plugin-new").getFile()).isEqualTo("AQID");
         assertThat(created.getAuthor().getId()).isEqualTo(CURRENT_USER_ID);
     }
 
@@ -116,42 +120,37 @@ class PluginControllerTest extends AbstractControllerTest {
         assertThat(graphTestResult.getOriginalResult()).isEqualTo("original result");
         assertThat(graphTestResult.getOriginalTimeResult()).isEqualTo(100);
         assertThat(graphTestResult.getTimeResult()).isEqualTo(50);
-        assertThat(graphTestResult.getGraph()).isNotNull();
-        assertThat(graphTestResult.getGraph().getId()).isEqualTo("graph-1");
+        assertThat(graphTestResult.getGraphs()).hasSize(1);
+        assertThat(graphTestResult.getGraphs().get(0).getId()).isEqualTo("graph-1");
     }
 
     @Test
-    void checkPluginImplementation_whenGraphServiceFails_returnsNullGraphWithoutNpe() {
+    void checkPluginImplementation_usesEmbeddedGraphsWithoutGraphService() {
         graphGrpcService.failGetGraphsByIds();
 
         var result = controller().checkPluginImplementation("plugin-1", "file.jar");
 
         assertThat(result.getResult()).isTrue();
         assertThat(result.getGraphTestResults()).hasSize(1);
-        assertThat(result.getGraphTestResults().get(0).getGraph()).isNull();
+        assertThat(result.getGraphTestResults().get(0).getGraphs()).hasSize(1);
     }
 
     @Test
-    void checkPluginSolution_mapsPayloadGraphWithVertices() {
-        var payload = new Payload();
-        payload.setDiscriminator(PayloadType.GRAPH);
-        payload.setGraph(TestData.graphInput("payload-graph"));
-
-        var input = new SolutionInput();
+    void executePluginOnGraphs_mapsGraphWithVertices() {
+        var input = new ExecutePluginOnGraphsInput();
         input.setPluginId("plugin-1");
-        input.setPluginType(PluginType.GRAPH_PROPERTY);
-        input.setPayload(payload);
+        input.setGraphs(java.util.List.of(TestData.graphInput("payload-graph")));
 
-        assertThat(controller().checkPluginSolution(input)).isEqualTo("OK");
+        assertThat(controller().executePluginOnGraphs(input)).containsExactly("true");
 
-        var grpcSolution = pluginGrpcService.getLastCheckedSolution();
-        assertThat(grpcSolution).isNotNull();
-        assertThat(grpcSolution.getPluginId()).isEqualTo("plugin-1");
-        assertThat(grpcSolution.hasGraph()).isTrue();
-        assertThat(grpcSolution.getGraph().getVertexListCount()).isEqualTo(1);
-        assertThat(grpcSolution.getGraph().getVertexList(0).getLabel()).isEqualTo("v");
-        assertThat(grpcSolution.getGraph().getVertexList(0).getXCoordinate()).isEqualTo(1);
-        assertThat(grpcSolution.getGraph().getVertexList(0).getYCoordinate()).isEqualTo(2);
+        var grpcRequest = pluginGrpcService.getLastExecuteRequest();
+        assertThat(grpcRequest).isNotNull();
+        assertThat(grpcRequest.getPluginId()).isEqualTo("plugin-1");
+        assertThat(grpcRequest.getGraphsCount()).isEqualTo(1);
+        assertThat(grpcRequest.getGraphs(0).getVertexListCount()).isEqualTo(1);
+        assertThat(grpcRequest.getGraphs(0).getVertexList(0).getLabel()).isEqualTo("v");
+        assertThat(grpcRequest.getGraphs(0).getVertexList(0).getXCoordinate()).isEqualTo(1);
+        assertThat(grpcRequest.getGraphs(0).getVertexList(0).getYCoordinate()).isEqualTo(2);
     }
 
     @Test

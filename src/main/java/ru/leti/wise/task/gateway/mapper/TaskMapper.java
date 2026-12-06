@@ -1,6 +1,7 @@
 package ru.leti.wise.task.gateway.mapper;
 
 import org.mapstruct.*;
+import com.google.protobuf.Timestamp;
 import org.springframework.stereotype.Component;
 import ru.leti.graphql.types.*;
 import ru.leti.wise.task.profile.ProfileOuterClass;
@@ -8,6 +9,9 @@ import ru.leti.wise.task.task.TaskGrpc;
 import ru.leti.wise.task.task.TaskGrpc.GetAllTaskRequest;
 import ru.leti.wise.task.task.TaskGrpc.TaskFilter;
 import ru.leti.wise.task.task.TaskOuterClass;
+
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 
 @Mapper(componentModel = "spring", nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
@@ -45,11 +49,15 @@ public interface TaskMapper {
 
     @Mapping(target = ".", source = "task.taskGraph")
     @Mapping(target = "id", source = "task.id")
+    @Mapping(target = "createdAt", source = "task.createdAt", qualifiedByName = "taskTimestampToString")
+    @Mapping(target = "updatedAt", source = "task.updatedAt", qualifiedByName = "taskTimestampToString")
     @Mapping(target = "author", ignore = true)
     TaskGraph toTaskGraph(TaskOuterClass.Task task);
 
     @Mapping(target = ".", source = "task.taskImplementation")
     @Mapping(target = "id", source = "task.id")
+    @Mapping(target = "createdAt", source = "task.createdAt", qualifiedByName = "taskTimestampToString")
+    @Mapping(target = "updatedAt", source = "task.updatedAt", qualifiedByName = "taskTimestampToString")
     @Mapping(target = "author", ignore = true)
     TaskImplementation toTaskImplementation(TaskOuterClass.Task task);
 
@@ -66,5 +74,10 @@ public interface TaskMapper {
 
     default PluginType toPluginType(TaskOuterClass.PluginType pluginType) {
         return PluginType.valueOf(pluginType.name());
+    }
+
+    @Named("taskTimestampToString")
+    default OffsetDateTime toCreatedAt(Timestamp timestamp) {
+        return timestamp == null ? null : java.time.Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).atOffset(ZoneOffset.UTC);
     }
 }

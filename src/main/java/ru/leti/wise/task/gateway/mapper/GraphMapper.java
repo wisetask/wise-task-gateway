@@ -1,11 +1,16 @@
 package ru.leti.wise.task.gateway.mapper;
 
+import com.google.protobuf.Timestamp;
 import org.mapstruct.*;
 import ru.leti.graphql.types.*;
 import ru.leti.wise.task.graph.GraphGrpc;
 import ru.leti.wise.task.graph.GraphGrpc.GraphFilter;
 import ru.leti.wise.task.graph.GraphOuterClass;
 import ru.leti.wise.task.profile.ProfileOuterClass;
+
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 @Mapper(componentModel = "spring", nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
         collectionMappingStrategy = CollectionMappingStrategy.ADDER_PREFERRED,
@@ -33,6 +38,7 @@ public interface GraphMapper {
     @Mapping(target = "edgeListList", source = "edgeList")
     GraphOuterClass.Graph toGraph(GraphInput graph);
 
+
     GraphOuterClass.Vertex toVertex(VertexInput vertex);
 
     GraphOuterClass.Edge toEdge(EdgeInput edge);
@@ -56,5 +62,9 @@ public interface GraphMapper {
 
     default Color toColor(GraphOuterClass.Color color) {
         return Color.valueOf(color.name());
+    }
+
+    default OffsetDateTime toCreatedAt(Timestamp timestamp) {
+        return timestamp == null ? null : Instant.ofEpochSecond(timestamp.getSeconds(), timestamp.getNanos()).atOffset(ZoneOffset.UTC);
     }
 }
