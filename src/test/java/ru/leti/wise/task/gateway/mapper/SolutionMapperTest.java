@@ -15,6 +15,7 @@ import ru.leti.wise.task.task.TaskOuterClass;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 /**
  * Решение проходит в task-сервис через {@code SolutionMapper}; здесь проверяется,
@@ -50,6 +51,8 @@ class SolutionMapperTest {
 
         TaskOuterClass.Solution grpcSolution = mapper.toSolutionGraph(solution, "author-1");
 
+        assertThat(grpcSolution.getId()).isNotBlank();
+        assertThatCode(() -> java.util.UUID.fromString(grpcSolution.getId())).doesNotThrowAnyException();
         assertThat(grpcSolution.getAuthorId()).isEqualTo("author-1");
         assertThat(grpcSolution.getTaskId()).isEqualTo("task-1");
         var graph = grpcSolution.getSolutionGraph().getGraphs(0);
@@ -88,6 +91,8 @@ class SolutionMapperTest {
 
         var grpcSolution = mapper.toSolutionImplementation(input, "author-1");
 
+        assertThat(grpcSolution.getId()).isNotBlank();
+        assertThatCode(() -> java.util.UUID.fromString(grpcSolution.getId())).doesNotThrowAnyException();
         assertThat(grpcSolution.getTaskId()).isEqualTo("task-1");
         assertThat(grpcSolution.getAuthorId()).isEqualTo("author-1");
         assertThat(grpcSolution.getSolutionImplementation().getFile().toByteArray())

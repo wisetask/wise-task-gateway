@@ -23,12 +23,14 @@ public interface SolutionMapper {
     }
 
     @Mapping(target = "solutionImplementation", ignore = true)
+    @Mapping(target = "id", expression = "java(java.util.UUID.randomUUID().toString())")
     @Mapping(target = "authorId", expression = "java(authorId)")
     @Mapping(target = "solutionGraph.graphsList", source = "solution.graphs", qualifiedByName = "graphWithoutAuthor")
     @Mapping(target = "isCorrect", ignore = true)
     TaskOuterClass.Solution toSolutionGraph(SolutionGraphInput solution, @Context String authorId);
 
     @Mapping(target = "solutionGraph", ignore = true)
+    @Mapping(target = "id", expression = "java(solutionId(solution.getId()))")
     @Mapping(target = "solutionImplementation.file", source = "solution.file")
     @Mapping(target = "authorId", expression = "java(authorId)")
     @Mapping(target = "isCorrect", ignore = true)
@@ -47,6 +49,10 @@ public interface SolutionMapper {
 
     default ByteString toFile(String base64) {
         return ByteString.copyFrom(java.util.Base64.getDecoder().decode(base64));
+    }
+
+    default String solutionId(String id) {
+        return id == null || id.isBlank() ? java.util.UUID.randomUUID().toString() : id;
     }
 
 }
