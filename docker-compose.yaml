@@ -61,6 +61,39 @@ services:
       - .env
     restart: unless-stopped
 
+  wise-task-search:
+    build:
+      context: ../wise-task-search
+      dockerfile: Dockerfile
+    container_name: ${SEARCH_APP_NAME:-wise-task-search}
+    depends_on:
+      - wise-task-db
+    ports:
+      - "127.0.0.1:${SEARCH_PORT:-8005}:${SEARCH_PORT:-8005}"
+    environment:
+      SEARCH_APP_NAME: "${SEARCH_APP_NAME:-wise-task-search}"
+      SEARCH_PORT: "${SEARCH_PORT:-8005}"
+      SEARCH_DB_HOST: "${SEARCH_DB_HOST:-wise-task-db}"
+      SEARCH_DB_PORT: "${SEARCH_DB_PORT:-5432}"
+      SEARCH_DB: "${SEARCH_DB:-wise_task_search}"
+      SEARCH_DB_USER: "${SEARCH_DB_USER:-wise_task_search}"
+      SEARCH_DB_PASSWORD: "${SEARCH_DB_PASSWORD:?Set SEARCH_DB_PASSWORD in .env}"
+      EMBEDDING_DIM: "${EMBEDDING_DIM:-1024}"
+      JWT_ISSUER: "wise-task"
+      JWT_PUBLIC_KEY_PATH: /app/semantic_search_api/keys/jwt-public.pem
+      HF_HOME: /app/models
+    volumes:
+      - wise-task-search-models:/app/models
+      - ../wise-task-search/keys/jwt-public.pem:/app/semantic_search_api/keys/jwt-public.pem:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
   wise-task-gateway:
     build:
       context: .
@@ -118,7 +151,7 @@ services:
     restart: unless-stopped
 
   wise-task-db:
-    image: postgres:17-alpine3.22
+    image: pgvector/pgvector:0.8.6-pg17-trixie
     container_name: wise-task-db
     environment:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
@@ -251,3 +284,4 @@ volumes:
   druid_shared: { }
   wise-task-db: { }
   wise-task-event-db: { }
+  wise-task-search-models: {}
