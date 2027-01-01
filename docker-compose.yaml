@@ -58,6 +58,32 @@ services:
     env_file:
       - .env
 
+  wise-task-search:
+    build:
+      context: ../wise-task-search
+      dockerfile: Dockerfile
+    container_name: wise-task-search
+    depends_on:
+      - wise-task-db
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      DATABASE_URL: "postgresql://${DB_USER}:${DB_PASSWORD}@wise-task-db:${DB_PORT}/${DB_USER}"
+      JWT_ISSUER: "wise-task"
+      JWT_PUBLIC_KEY_PATH: /app/semantic_search_api/keys/jwt-public.pem
+      HF_HOME: /app/models
+    volumes:
+      - wise-task-search-models:/app/models
+      - ../wise-task-search/keys/jwt-public.pem:/app/semantic_search_api/keys/jwt-public.pem:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
   wise-task-gateway:
     build:
       context: .
@@ -238,3 +264,4 @@ volumes:
   druid_shared: { }
   wise-task-db: { }
   wise-task-event-db: { }
+  wise-task-search-models: {}
