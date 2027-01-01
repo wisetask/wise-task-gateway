@@ -27,3 +27,6 @@ GRANT ALL PRIVILEGES ON DATABASE wise_task_search TO wise_task_search;
 GRANT ALL PRIVILEGES ON DATABASE wise_task_ai TO wise_task_ai;
 
 CREATE EXTENSION IF NOT EXISTS vector;
+
+\connect wise_task_search
+CREATE EXTENSION IF NOT EXISTS vector;
